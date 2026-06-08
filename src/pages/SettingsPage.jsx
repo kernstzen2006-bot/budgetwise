@@ -6,7 +6,7 @@ import useThemeStore from '../stores/themeStore';
 import toast from 'react-hot-toast';
 
 const SettingsPage = () => {
-  const { profile, logout, updateProfile } = useAuthStore();
+  const { profile, signOut, updateProfile } = useAuthStore();
   const { isDarkMode, toggleTheme } = useThemeStore();
   
   const [isUpdating, setIsUpdating] = useState(false);
@@ -17,9 +17,8 @@ const SettingsPage = () => {
   });
 
   const handleLogout = async () => {
-    const { error } = await logout();
-    if (error) toast.error('Failed to log out');
-    else toast.success('Logged out successfully');
+    await signOut();
+    toast.success('Logged out successfully');
   };
 
   const handleSaveProfile = async (e) => {

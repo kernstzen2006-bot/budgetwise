@@ -4,7 +4,7 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, 
   PieChart, Pie, Cell, Legend
 } from 'recharts';
-import { Lightbulb, AlertCircle, CheckCircle, TrendingUp } from 'lucide-react';
+import { Lightbulb, AlertCircle, CheckCircle, TrendingUp, PieChart as PieChartIcon } from 'lucide-react';
 import useAnalyticsStore from '../stores/analyticsStore';
 import useTransactionStore from '../stores/transactionStore';
 import FinancialHealthScore from '../components/analytics/FinancialHealthScore';
@@ -103,7 +103,7 @@ const ReportsPage = () => {
               <h3 className="font-display font-semibold text-lg mb-6 flex items-center gap-2">
                  <TrendingUp size={18} className="text-[var(--color-accent)]" /> Income vs Expenses (6 Months)
               </h3>
-              <div className="flex-1 min-h-[300px] w-full">
+              <div className="flex-1 min-h-[300px] w-full min-w-0 overflow-hidden">
                  <ResponsiveContainer width="100%" height="100%">
                    <BarChart data={barData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                      <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
@@ -121,9 +121,9 @@ const ReportsPage = () => {
            {/* Category Spending Pie Chart */}
            <div className="glass-card p-5 flex flex-col">
               <h3 className="font-display font-semibold text-lg mb-6 flex items-center gap-2">
-                 <PieChart size={18} className="text-[var(--color-info)]" /> Spending by Category (This Month)
+                 <PieChartIcon size={18} className="text-[var(--color-info)]" /> Spending by Category (This Month)
               </h3>
-              <div className="flex-1 min-h-[300px] w-full flex items-center justify-center">
+              <div className="flex-1 min-h-[300px] w-full min-w-0 overflow-hidden flex items-center justify-center">
                  {pieData.length > 0 ? (
                     <ResponsiveContainer width="100%" height="100%">
                       <PieChart>

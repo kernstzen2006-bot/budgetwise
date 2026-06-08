@@ -73,7 +73,7 @@ const BudgetPage = () => {
   );
 
   return (
-    <div className="page-container flex flex-col min-h-screen pb-20 sm:pb-8">
+    <div className="page-container flex flex-col min-h-screen pb-24 sm:pb-8">
       <div className="page-header flex justify-between items-end flex-shrink-0 mb-6">
         <div>
           <h1 className="page-title">Budget</h1>
@@ -194,6 +194,20 @@ const BudgetPage = () => {
           </div>
         </div>
       )}
+
+      {/* Floating Action Button (Mobile) */}
+      <button
+        className="fixed bottom-[calc(var(--bottom-nav-height)+16px)] right-4 w-14 h-14 bg-[var(--color-accent)] text-[var(--color-text-inverse)] rounded-full flex items-center justify-center shadow-lg shadow-[var(--color-accent-glow)] md:hidden z-30"
+        onClick={() => {
+          if (unbudgetedCategories.length > 0) {
+            handleOpenEdit(unbudgetedCategories[0].id);
+          } else {
+            toast("All categories have a budget!", { icon: '🙌' });
+          }
+        }}
+      >
+        <Plus size={24} />
+      </button>
 
       {/* Edit Budget Modal */}
       <AnimatePresence>
