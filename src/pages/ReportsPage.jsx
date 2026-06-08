@@ -9,12 +9,14 @@ import useAnalyticsStore from '../stores/analyticsStore';
 import useTransactionStore from '../stores/transactionStore';
 import FinancialHealthScore from '../components/analytics/FinancialHealthScore';
 import { formatCurrency } from '../lib/formatters';
+import ReportCardModal from '../components/gamification/ReportCardModal';
 
 const ReportsPage = () => {
   const { getMonthlySpendingData, getCategoryPieData, generateInsights } = useAnalyticsStore();
   const { fetchTransactions, loading } = useTransactionStore();
 
   const [mounted, setMounted] = useState(false);
+  const [isReportCardOpen, setIsReportCardOpen] = useState(false);
 
   useEffect(() => {
     fetchTransactions().then(() => setMounted(true));
@@ -59,7 +61,15 @@ const ReportsPage = () => {
           <h1 className="page-title">Reports & Analytics</h1>
           <p className="page-subtitle">Understand your money and make smarter decisions.</p>
         </div>
+        <button 
+          onClick={() => setIsReportCardOpen(true)}
+          className="btn-primary py-2 text-sm bg-[var(--color-bg-card)] border border-[var(--color-accent)] text-[var(--color-accent)] hover:bg-[var(--color-accent)] hover:text-black transition-colors"
+        >
+          View Report Card
+        </button>
       </div>
+
+      <ReportCardModal isOpen={isReportCardOpen} onClose={() => setIsReportCardOpen(false)} />
 
       <div className="flex flex-col gap-6">
         

@@ -22,6 +22,13 @@ CREATE TABLE IF NOT EXISTS profiles (
   theme TEXT DEFAULT 'dark' CHECK (theme IN ('dark', 'light')),
   pay_yourself_first_pct NUMERIC(5,2) DEFAULT 10,
   onboarding_completed BOOLEAN DEFAULT FALSE,
+  xp INTEGER DEFAULT 0,
+  level_title TEXT DEFAULT 'Broke Student',
+  last_login_date DATE DEFAULT CURRENT_DATE,
+  login_streak INTEGER DEFAULT 1,
+  spending_streak INTEGER DEFAULT 0,
+  best_spending_streak INTEGER DEFAULT 0,
+  last_spending_check_date DATE DEFAULT NULL,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -119,6 +126,7 @@ CREATE TABLE IF NOT EXISTS savings_goals (
   is_locked BOOLEAN DEFAULT FALSE,
   lock_until DATE,
   is_completed BOOLEAN DEFAULT FALSE,
+  xp_milestones JSONB DEFAULT '{"25": false, "50": false, "75": false, "100": false}'::jsonb,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -385,3 +393,132 @@ CREATE POLICY "Users can upload avatars" ON storage.objects FOR INSERT WITH CHEC
 CREATE POLICY "Users can delete own avatars" ON storage.objects FOR DELETE USING (
   bucket_id = 'avatars' AND auth.uid()::text = (storage.foldername(name))[1]
 );
+-- ============================================================
+-- BudgetWise Gamification Update - Weekly Challenges
+-- ============================================================
+-- Copy and paste this file into your Supabase SQL Editor
+-- and click "Run" to create the weekly_challenges table.
+-- ============================================================
+
+CREATE TABLE IF NOT EXISTS public.weekly_challenges (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  week_start_date DATE NOT NULL,
+  challenge_type TEXT NOT NULL,
+  target_value NUMERIC DEFAULT 0,
+  current_value NUMERIC DEFAULT 0,
+  completed BOOLEAN DEFAULT FALSE,
+  xp_reward INTEGER DEFAULT 150,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW(),
+  UNIQUE(user_id, week_start_date, challenge_type)
+);
+
+CREATE INDEX IF NOT EXISTS idx_weekly_challenges_user_id ON public.weekly_challenges(user_id);
+CREATE INDEX IF NOT EXISTS idx_weekly_challenges_week_start ON public.weekly_challenges(week_start_date);
+
+-- Enable RLS
+ALTER TABLE public.weekly_challenges ENABLE ROW LEVEL SECURITY;
+
+-- Add RLS Policies
+CREATE POLICY "Users can view own weekly challenges" ON public.weekly_challenges FOR SELECT USING (auth.uid() = user_id);
+CREATE POLICY "Users can insert own weekly challenges" ON public.weekly_challenges FOR INSERT WITH CHECK (auth.uid() = user_id);
+CREATE POLICY "Users can update own weekly challenges" ON public.weekly_challenges FOR UPDATE USING (auth.uid() = user_id);
+CREATE POLICY "Users can delete own weekly challenges" ON public.weekly_challenges FOR DELETE USING (auth.uid() = user_id);
+
+-- Trigger for updated_at (if not already handled by another script)
+DO $$ 
+-- ============================================================
+-- BudgetWise Gamification Update - Weekly Challenges
+-- ============================================================
+-- Copy and paste this file into your Supabase SQL Editor
+-- and click "Run" to create the weekly_challenges table.
+-- ============================================================
+
+CREATE TABLE IF NOT EXISTS public.weekly_challenges (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  week_start_date DATE NOT NULL,
+  challenge_type TEXT NOT NULL,
+  target_value NUMERIC DEFAULT 0,
+  current_value NUMERIC DEFAULT 0,
+  completed BOOLEAN DEFAULT FALSE,
+  xp_reward INTEGER DEFAULT 150,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW(),
+  UNIQUE(user_id, week_start_date, challenge_type)
+);
+
+CREATE INDEX IF NOT EXISTS idx_weekly_challenges_user_id ON public.weekly_challenges(user_id);
+CREATE INDEX IF NOT EXISTS idx_weekly_challenges_week_start ON public.weekly_challenges(week_start_date);
+
+-- Enable RLS
+ALTER TABLE public.weekly_challenges ENABLE ROW LEVEL SECURITY;
+
+-- Add RLS Policies
+CREATE POLICY "Users can view own weekly challenges" ON public.weekly_challenges FOR SELECT USING (auth.uid() = user_id);
+CREATE POLICY "Users can insert own weekly challenges" ON public.weekly_challenges FOR INSERT WITH CHECK (auth.uid() = user_id);
+CREATE POLICY "Users can update own weekly challenges" ON public.weekly_challenges FOR UPDATE USING (auth.uid() = user_id);
+CREATE POLICY "Users can delete own weekly challenges" ON public.weekly_challenges FOR DELETE USING (auth.uid() = user_id);
+
+-- Trigger for updated_at (if not already handled by another script)
+DO $$ 
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'update_weekly_challenges_updated_at') THEN
+    CREATE TRIGGER update_weekly_challenges_updated_at
+      BEFORE UPDATE ON public.weekly_challenges
+      FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+  END IF;
+END $$;
+
+-- ============================================================
+-- BudgetWise Gamification Update - No-Spend Days
+-- ============================================================
+
+CREATE TABLE IF NOT EXISTS public.no_spend_days (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  date DATE NOT NULL,
+  is_no_spend BOOLEAN DEFAULT TRUE,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  UNIQUE(user_id, date)
+);
+
+CREATE INDEX IF NOT EXISTS idx_no_spend_days_user_id ON public.no_spend_days(user_id);
+CREATE INDEX IF NOT EXISTS idx_no_spend_days_date ON public.no_spend_days(date);
+
+-- Enable RLS
+ALTER TABLE public.no_spend_days ENABLE ROW LEVEL SECURITY;
+
+-- Add RLS Policies
+CREATE POLICY "Users can view own no spend days" ON public.no_spend_days FOR SELECT USING (auth.uid() = user_id);
+CREATE POLICY "Users can insert own no spend days" ON public.no_spend_days FOR INSERT WITH CHECK (auth.uid() = user_id);
+CREATE POLICY "Users can update own no spend days" ON public.no_spend_days FOR UPDATE USING (auth.uid() = user_id);
+CREATE POLICY "Users can delete own no spend days" ON public.no_spend_days FOR DELETE USING (auth.uid() = user_id);
+
+-- ============================================================
+-- BudgetWise Gamification Update - Monthly Report Cards
+-- ============================================================
+
+CREATE TABLE IF NOT EXISTS public.monthly_report_cards (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  month INTEGER NOT NULL CHECK (month >= 1 AND month <= 12),
+  year INTEGER NOT NULL,
+  overall_grade TEXT NOT NULL,
+  category_grades JSONB NOT NULL DEFAULT '{}'::jsonb,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  UNIQUE(user_id, month, year)
+);
+
+CREATE INDEX IF NOT EXISTS idx_monthly_report_cards_user_id ON public.monthly_report_cards(user_id);
+CREATE INDEX IF NOT EXISTS idx_monthly_report_cards_month_year ON public.monthly_report_cards(month, year);
+
+-- Enable RLS
+ALTER TABLE public.monthly_report_cards ENABLE ROW LEVEL SECURITY;
+
+-- Add RLS Policies
+CREATE POLICY "Users can view own report cards" ON public.monthly_report_cards FOR SELECT USING (auth.uid() = user_id);
+CREATE POLICY "Users can insert own report cards" ON public.monthly_report_cards FOR INSERT WITH CHECK (auth.uid() = user_id);
+CREATE POLICY "Users can update own report cards" ON public.monthly_report_cards FOR UPDATE USING (auth.uid() = user_id);
+CREATE POLICY "Users can delete own report cards" ON public.monthly_report_cards FOR DELETE USING (auth.uid() = user_id);

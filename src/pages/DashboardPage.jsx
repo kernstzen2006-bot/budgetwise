@@ -7,13 +7,19 @@ import { getCategoryById } from '../lib/constants';
 import useAuthStore from '../stores/authStore';
 import useTransactionStore from '../stores/transactionStore';
 import useBudgetStore from '../stores/budgetStore';
+import useGamificationStore from '../stores/gamificationStore';
 import '../components/layout/Layout.css';
 import TransactionModal from '../components/transactions/TransactionModal';
+import LevelBadge from '../components/gamification/LevelBadge';
+import WeeklyChallenges from '../components/gamification/WeeklyChallenges';
+import NoSpendWidget from '../components/gamification/NoSpendWidget';
+import SpendingStreakBadge from '../components/gamification/SpendingStreakBadge';
 
 const DashboardPage = () => {
   const { profile } = useAuthStore();
   const { transactions, fetchTransactions, getMonthlySummary, getDailySpending } = useTransactionStore();
   const { budgets, fetchBudgets, getBudgetVsActual } = useBudgetStore();
+  const { fetchGamificationData } = useGamificationStore();
   
   const [loading, setLoading] = useState(true);
   const [isTxModalOpen, setIsTxModalOpen] = useState(false);
@@ -21,11 +27,11 @@ const DashboardPage = () => {
   useEffect(() => {
     const loadData = async () => {
       setLoading(true);
-      await Promise.all([fetchTransactions(), fetchBudgets()]);
+      await Promise.all([fetchTransactions(), fetchBudgets(), fetchGamificationData()]);
       setLoading(false);
     };
     loadData();
-  }, [fetchTransactions, fetchBudgets]);
+  }, [fetchTransactions, fetchBudgets, fetchGamificationData]);
 
   const { days, isPayday } = getDaysUntilPayday(profile?.payday_date || 25);
   const firstName = profile?.full_name?.split(' ')[0] || 'Student';
@@ -57,11 +63,14 @@ const DashboardPage = () => {
           <h1 className="text-xl sm:text-2xl font-display font-bold text-[var(--color-text-primary)]">
             {getGreeting()}, {firstName} 👋
           </h1>
-          <p className="text-sm text-[var(--color-text-secondary)] mt-1">
-            {isPayday
-              ? 'Payday TODAY! 🎉 Time to update your budget.'
-              : `Payday in ${days} day${days !== 1 ? 's' : ''} — hang tight! 💪`}
-          </p>
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 mt-2">
+            <p className="text-sm text-[var(--color-text-secondary)]">
+              {isPayday
+                ? 'Payday TODAY! 🎉 Time to update your budget.'
+                : `Payday in ${days} day${days !== 1 ? 's' : ''} — hang tight! 💪`}
+            </p>
+            <SpendingStreakBadge />
+          </div>
         </div>
         <div className="w-10 h-10 rounded-full bg-[var(--color-bg-elevated)] flex items-center justify-center text-lg shadow-sm border border-[var(--color-border)]">
           {profile?.avatar_url ? (
@@ -82,6 +91,8 @@ const DashboardPage = () => {
         </div>
       ) : (
         <div className="flex flex-col gap-5">
+          <LevelBadge />
+          
           {/* Main Balance / Quick Stats Card */}
           <motion.div
             className="glass-card overflow-hidden relative"
@@ -199,6 +210,12 @@ const DashboardPage = () => {
               </div>
             </motion.div>
           </div>
+
+          {/* Weekly Challenges Component */}
+          <WeeklyChallenges />
+
+          {/* No-Spend Widget */}
+          <NoSpendWidget />
 
           {/* Recent Transactions */}
           <motion.div

@@ -3,6 +3,8 @@
 // ============================================================
 import { create } from 'zustand';
 import { supabase } from '../lib/supabase';
+import useGamificationStore from './gamificationStore';
+import useChallengeStore from './challengeStore';
 
 const useSavingsStore = create((set, get) => ({
   // State
@@ -158,11 +160,53 @@ const useSavingsStore = create((set, get) => ({
 
       if (contribError) throw contribError;
 
-      // Update goal current_amount
-      const newAmount = parseFloat(goal.current_amount) + parseFloat(amount);
+      // Gamification: Milestone Tracking
+      const oldAmount = parseFloat(goal.current_amount || 0);
+      const targetAmount = parseFloat(goal.target_amount);
+      const newAmount = oldAmount + parseFloat(amount);
+      
+      let xpMilestones = goal.xp_milestones || { "25": false, "50": false, "75": false, "100": false };
+      if (typeof xpMilestones === 'string') {
+        try { xpMilestones = JSON.parse(xpMilestones); } catch (e) { xpMilestones = { "25": false, "50": false, "75": false, "100": false }; }
+      }
+
+      const percent = targetAmount > 0 ? (newAmount / targetAmount) * 100 : 0;
+      let milestonesUpdated = false;
+
+      if (percent >= 25 && !xpMilestones["25"]) {
+        xpMilestones["25"] = true;
+        milestonesUpdated = true;
+        useGamificationStore.getState().addXP(100, `Hit 25% of ${goal.name}!`);
+      }
+      if (percent >= 50 && !xpMilestones["50"]) {
+        xpMilestones["50"] = true;
+        milestonesUpdated = true;
+        useGamificationStore.getState().addXP(200, `Hit 50% of ${goal.name}!`);
+      }
+      if (percent >= 75 && !xpMilestones["75"]) {
+        xpMilestones["75"] = true;
+        milestonesUpdated = true;
+        useGamificationStore.getState().addXP(300, `Hit 75% of ${goal.name}!`);
+      }
+      if (percent >= 100 && !xpMilestones["100"]) {
+        xpMilestones["100"] = true;
+        milestonesUpdated = true;
+        useGamificationStore.getState().addXP(500, `Hit 100% of ${goal.name}!`);
+      }
+
+      // Weekly Challenges
+      const updateChallengeProgress = useChallengeStore.getState().updateChallengeProgress;
+      updateChallengeProgress('save_extra', amount);
+      updateChallengeProgress('add_to_savings', amount);
+
+      const updateData = { current_amount: newAmount };
+      if (milestonesUpdated) {
+        updateData.xp_milestones = xpMilestones;
+      }
+
       const { data: updatedGoal, error: updateError } = await supabase
         .from('savings_goals')
-        .update({ current_amount: newAmount })
+        .update(updateData)
         .eq('id', goalId)
         .select()
         .single();

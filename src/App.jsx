@@ -17,6 +17,7 @@ import OnboardingPage from './pages/auth/OnboardingPage';
 // Layout
 import AppLayout from './components/layout/AppLayout';
 import ProtectedRoute from './components/auth/ProtectedRoute';
+import XPToast from './components/gamification/XPToast';
 
 // Pages
 import DashboardPage from './pages/DashboardPage';
@@ -28,6 +29,7 @@ import ReportsPage from './pages/ReportsPage';
 import DebtsPage from './pages/DebtsPage';
 import SubscriptionsPage from './pages/SubscriptionsPage';
 import SettingsPage from './pages/SettingsPage';
+import NoSpendCalendarPage from './pages/NoSpendCalendarPage';
 
 function App() {
   const initialize = useAuthStore((state) => state.initialize);
@@ -75,6 +77,7 @@ function App() {
           },
         }}
       />
+      <XPToast />
 
       <Routes>
         {/* Public routes */}
@@ -108,6 +111,7 @@ function App() {
           <Route path="/subscriptions" element={<SubscriptionsPage />} />
           <Route path="/wishlist" element={<WishlistPage />} />
           <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/no-spend" element={<NoSpendCalendarPage />} />
         </Route>
 
         {/* Catch-all redirect */}
