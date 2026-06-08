@@ -59,7 +59,7 @@ const ReportCardModal = ({ isOpen, onClose }) => {
               <button onClick={handlePrevMonth} className="p-2 hover:bg-black/5 rounded-full transition-colors">
                 <ChevronLeft size={20} />
               </button>
-              <h2 className="text-xl font-bold font-syne uppercase tracking-wider text-center min-w-[200px]">
+              <h2 className="text-lg sm:text-xl font-bold font-syne uppercase tracking-wider text-center min-w-[150px] sm:min-w-[200px]">
                 {getMonthName(currentDate)}
               </h2>
               <button 
@@ -76,8 +76,8 @@ const ReportCardModal = ({ isOpen, onClose }) => {
           </div>
 
           <div className="p-6 sm:p-8">
-            <div className="text-center mb-8">
-              <h1 className="text-3xl font-bold font-syne mb-2 tracking-widest text-[#1E2330] uppercase border-b-4 border-[#1E2330] inline-block pb-1">
+            <div className="text-center mb-6 sm:mb-8">
+              <h1 className="text-xl sm:text-3xl font-bold font-syne mb-2 tracking-widest text-[#1E2330] uppercase border-b-2 sm:border-b-4 border-[#1E2330] inline-block pb-1">
                 BudgetWise Report Card
               </h1>
               <p className="text-sm font-mono mt-2 opacity-70">CONFIDENTIAL STUDENT RECORD</p>
@@ -96,9 +96,9 @@ const ReportCardModal = ({ isOpen, onClose }) => {
                 <div className="flex flex-col sm:flex-row justify-between items-center bg-[#1E2330]/5 p-6 rounded-lg mb-8 border border-[#1E2330]/10">
                   <div className="text-center sm:text-left mb-4 sm:mb-0">
                     <p className="text-sm uppercase font-bold tracking-wider opacity-60 mb-1">Overall Grade</p>
-                    <div className="flex items-center gap-3">
-                      <span className="text-5xl font-bold font-mono text-[#1E2330]">{currentReport.overall_grade}</span>
-                      <span className="text-sm font-mono bg-[#1E2330] text-white px-2 py-1 rounded">GPA: {currentReport.gpa}</span>
+                    <div className="flex items-center justify-center sm:justify-start gap-3">
+                      <span className="text-4xl sm:text-5xl font-bold font-mono text-[#1E2330]">{currentReport.overall_grade}</span>
+                      <span className="text-xs sm:text-sm font-mono bg-[#1E2330] text-white px-2 py-1 rounded">GPA: {currentReport.gpa}</span>
                     </div>
                   </div>
                   <div className="w-16 h-16 rounded-full bg-[#1E2330] text-white flex items-center justify-center">
